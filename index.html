@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>СРЕЗ — барбершоп в бетонном пространстве</title>
+  <style>
+    :root {
+      --concrete: #d8d6d1;
+      --concrete-2: #c9c6bf;
+      --ink: #161513;
+      --signal: #ff5c1f;
+      --line: #16151333;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: var(--concrete);
+      color: var(--ink);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    .mono { font-family: 'Consolas', 'Courier New', monospace; }
+
+    .edge {
+      position: fixed;
+      right: 0; top: 0; bottom: 0;
+      width: 44px;
+      z-index: 40;
+      background: var(--ink);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 24px;
+    }
+    .edge span {
+      writing-mode: vertical-rl;
+      color: var(--concrete);
+      font-size: 11px;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+    }
+    .edge b { color: var(--signal); }
+
+    .wrap { margin-right: 44px; }
+
+    .hero {
+      min-height: 96vh;
+      padding: 26px 5vw 0;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--ink);
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .topbar .brand {
+      font-weight: 800;
+      font-size: 22px;
+      letter-spacing: 6px;
+    }
+    .topbar .brand i { font-style: normal; color: var(--signal); }
+    .topbar nav a {
+      color: var(--ink);
+      text-decoration: none;
+      margin-left: 26px;
+      font-size: 14px;
+      letter-spacing: 1px;
+      border-bottom: 2px solid transparent;
+      transition: .2s;
+    }
+    .topbar nav a:hover { border-color: var(--signal); color: var(--signal); }
+    .topbar .book {
+      background: var(--signal);
+      color: #fff;
+      padding: 10px 22px;
+      text-decoration: none;
+      font-weight: 700;
+      letter-spacing: 2px;
+      font-size: 13px;
+      clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+      transition: .2s;
+    }
+    .topbar .book:hover { background: var(--ink); }
+
+    .hero__grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.2fr .8fr;
+      align-items: end;
+      gap: 30px;
+      padding: 40px 0 60px;
+      position: relative;
+    }
+    .hero h1 {
+      font-size: clamp(70px, 13vw, 180px);
+      font-weight: 800;
+      line-height: .88;
+      letter-spacing: -.02em;
+      text-transform: uppercase;
+    }
+    .hero h1 .cut {
+      display: inline-block;
+      background: var(--signal);
+      color: #fff;
+      padding: 0 .08em;
+      transform: skewX(-8deg);
+    }
+    .hero__desc {
+      max-width: 380px;
+      font-size: 16px;
+      border-left: 4px solid var(--signal);
+      padding-left: 20px;
+    }
+    .hero__meta {
+      position: absolute;
+      top: 46px; right: 0;
+      text-align: right;
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #16151399;
+    }
+    .hero__meta b { color: var(--ink); display: block; font-size: 14px; }
+
+    .ruler {
+      display: flex;
+      align-items: flex-end;
+      gap: 0;
+      height: 60px;
+      border-top: 2px solid var(--ink);
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    .ruler div {
+      border-right: 2px solid var(--ink);
+      padding: 8px 18px 0;
+      color: #16151399;
+    }
+    .ruler div:first-child { border-left: 2px solid var(--ink); }
+    .ruler .empty { flex: 1; border-top: none; }
+
+    
+    section { padding: 90px 5vw; position: relative; }
+    .sec-head {
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+      margin-bottom: 46px;
+    }
+    .sec-head .num {
+      font-family: 'Consolas', monospace;
+      color: var(--signal);
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .sec-head h2 {
+      font-size: clamp(30px, 5vw, 54px);
+      text-transform: uppercase;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .sec-head h2 small {
+      display: block;
+      font-size: 12px;
+      letter-spacing: 4px;
+      color: #16151388;
+      font-weight: 400;
+      margin-top: 6px;
+    }
+
+    
+    .manifest {
+      background: var(--ink);
+      color: var(--concrete);
+      transform: skewY(-2.5deg);
+      margin: 40px 0;
+    }
+    .manifest__in {
+      transform: skewY(2.5deg);
+      padding: 80px 5vw;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .manifest p {
+      font-size: clamp(20px, 3vw, 32px);
+      font-weight: 700;
+      line-height: 1.35;
+    }
+    .manifest p b { color: var(--signal); }
+    .manifest small {
+      display: block;
+      margin-top: 22px;
+      font-size: 12px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #d8d6d180;
+    }
+
+    
+    .service {
+      display: grid;
+      grid-template-columns: 70px 1fr auto;
+      align-items: center;
+      gap: 22px;
+      padding: 26px 8px;
+      border-bottom: 1px solid var(--line);
+      transition: .2s;
+      cursor: default;
+    }
+    .service:hover { background: #fff; padding-left: 24px; }
+    .service .n {
+      font-family: 'Consolas', monospace;
+      font-size: 15px;
+      color: var(--signal);
+      font-weight: 700;
+    }
+    .service h3 {
+      font-size: clamp(20px, 3vw, 30px);
+      text-transform: uppercase;
+      font-weight: 800;
+    }
+    .service p { font-size: 14px; color: #161513a0; margin-top: 2px; }
+    .service .t {
+      font-family: 'Consolas', monospace;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+    .service .t b {
+      background: var(--ink);
+      color: var(--concrete);
+      padding: 4px 10px;
+      margin-left: 8px;
+      font-size: 16px;
+    }
+    .service:hover .t b { background: var(--signal); }
+
+    
+    .crew {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 30px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .master {
+      background: #fff;
+      border: 2px solid var(--ink);
+      padding: 0 0 18px;
+      box-shadow: 8px 8px 0 var(--signal);
+    }
+    .master:nth-child(2) { transform: translateY(34px); box-shadow: -8px 8px 0 var(--ink); }
+    .master:nth-child(3) { transform: translateY(-10px); }
+    .master .ph {
+      height: 230px;
+      background: linear-gradient(135deg, var(--concrete-2), #9d9a94);
+      position: relative;
+      overflow: hidden;
+      border-bottom: 2px solid var(--ink);
+    }
+    .master .ph::after {
+      content: attr(data-initials);
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 74px;
+      font-weight: 800;
+      color: #16151322;
+      letter-spacing: 4px;
+    }
+    .master .ph span {
+      position: absolute;
+      left: 12px; bottom: 10px;
+      background: var(--signal);
+      color: #fff;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 4px 10px;
+    }
+    .master .ph--ink::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #3a3835, #6a675f);
+    }
+    .master .ph--ink::after { color: #ffffff30; }
+    .master h3 { font-size: 19px; padding: 14px 16px 2px; text-transform: uppercase; }
+    .master .role {
+      padding: 0 16px;
+      font-family: 'Consolas', monospace;
+      font-size: 12px;
+      letter-spacing: 1px;
+      color: #161513a0;
+    }
+
+    
+    .prices {
+      background: #fff;
+      border: 2px solid var(--ink);
+      max-width: 1000px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .prices .col { padding: 34px 30px; }
+    .prices .col + .col { border-left: 2px dashed var(--line); }
+    .price-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 15px;
+    }
+    .price-row:last-child { border-bottom: none; }
+    .price-row .p {
+      font-family: 'Consolas', monospace;
+      font-weight: 700;
+      color: var(--signal);
+      white-space: nowrap;
+    }
+    .col-title {
+      font-size: 13px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #16151388;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--ink);
+    }
+
+    
+    .booking {
+      background: var(--ink);
+      color: var(--concrete);
+      padding: 100px 5vw;
+      position: relative;
+      overflow: hidden;
+    }
+    .booking::before {
+      content: "СРЕЗ";
+      position: absolute;
+      right: -40px; top: 30px;
+      font-size: 200px;
+      font-weight: 800;
+      color: transparent;
+      -webkit-text-stroke: 1px #ffffff18;
+      line-height: 1;
+      pointer-events: none;
+    }
+    .booking h2 {
+      color: #fff;
+      font-size: clamp(34px, 5vw, 60px);
+      text-transform: uppercase;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .booking .sub { color: #d8d6d190; margin-bottom: 44px; font-size: 15px; }
+    .form {
+      max-width: 640px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 26px 30px;
+      position: relative;
+    }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label {
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #d8d6d180;
+    }
+    .field input, .field select {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid #ffffff40;
+      color: #fff;
+      font-size: 20px;
+      padding: 8px 2px;
+      outline: none;
+      font-family: inherit;
+      transition: .2s;
+    }
+    .field input:focus, .field select:focus { border-color: var(--signal); }
+    .field select option { color: var(--ink); }
+    .submit {
+      grid-column: 1 / -1;
+      justify-self: start;
+      background: var(--signal);
+      color: #fff;
+      border: none;
+      padding: 16px 44px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      cursor: pointer;
+      clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+      transition: .2s;
+    }
+    .submit:hover { background: #fff; color: var(--ink); }
+
+    
+    .strip {
+      padding: 70px 5vw;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 40px;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-top: 2px solid var(--ink);
+    }
+    .strip .addr h3 { font-size: 24px; text-transform: uppercase; margin-bottom: 10px; }
+    .strip .addr p { font-size: 15px; color: #161513b0; }
+    .strip .tel {
+      font-family: 'Consolas', monospace;
+      font-size: clamp(22px, 3.4vw, 36px);
+      font-weight: 700;
+      color: var(--ink);
+      text-decoration: none;
+      border-bottom: 3px solid var(--signal);
+    }
+    .strip .tel:hover { color: var(--signal); }
+    .strip .hours { font-family: 'Consolas', monospace; font-size: 14px; color: #161513a0; text-align: right; }
+    .strip .hours b { color: var(--signal); }
+
+    footer {
+      background: var(--ink);
+      color: #d8d6d180;
+      padding: 18px 5vw;
+      font-size: 12px;
+      letter-spacing: 2px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    footer b { color: var(--signal); letter-spacing: 5px; }
+
+    
+    .marquee {
+      background: var(--signal);
+      color: #fff;
+      overflow: hidden;
+      white-space: nowrap;
+      padding: 12px 0;
+      font-weight: 800;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      font-size: 14px;
+      transform: rotate(-1.2deg) scale(1.02);
+      margin: 20px -2vw;
+    }
+    .marquee span {
+      display: inline-block;
+      padding-left: 100%;
+      animation: slide 22s linear infinite;
+    }
+    @keyframes slide { to { transform: translateX(-100%); } }
+
+    @media (max-width: 780px) {
+      .edge { display: none; }
+      .wrap { margin-right: 0; }
+      .hero__grid { grid-template-columns: 1fr; }
+      .hero__meta { position: static; text-align: left; }
+      .prices { grid-template-columns: 1fr; }
+      .prices .col + .col { border-left: none; border-top: 2px dashed var(--line); }
+      .form { grid-template-columns: 1fr; }
+      .master:nth-child(2) { transform: none; }
+      .master:nth-child(3) { transform: none; }
+      .strip .hours { text-align: left; }
+      .ruler { flex-wrap: wrap; height: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  
+  <div class="edge">
+    <span>hair · concrete · <b>СРЕЗ</b> · est. 2026</span>
+  </div>
+
+  <div class="wrap">
+
+    
+    <section class="hero" id="top" style="padding-bottom:0;">
+      <div class="topbar">
+        <div class="brand">СРЕЗ<i>.</i></div>
+        <nav>
+          <a href="#services">Услуги</a>
+          <a href="#crew">Мастера</a>
+          <a href="#prices">Цены</a>
+          <a href="#booking">Записаться</a>
+        </nav>
+        <a href="#booking" class="book">Онлайн-запись</a>
+      </div>
+
+      <div class="hero__grid">
+        <div>
+          <h1>Стри-<br>жeм <span class="cut">как<br>чертим</span></h1>
+        </div>
+        <div class="hero__desc">
+          Парикмахерская в бывшем проектном бюро. Бетон, стекло и прямые линии —
+          стрижка как чертёж: сначала линия, потом объем.
+        </div>
+        <div class="hero__meta">
+          чертёж № 001<br><b>ул. Железнодорожная, 3</b><br>Еманжелинск
+        </div>
+      </div>
+
+      <div class="ruler">
+        <div>муж · жен</div>
+        <div>без очередей</div>
+        <div>по записи</div>
+        <div class="empty"></div>
+        <div>пн–сб 10:00–20:00</div>
+      </div>
+    </section>
+
+    
+    <div class="manifest">
+      <div class="manifest__in">
+        <p>Мы не «делаем красиво». Мы строим форму: <b>затылок — это фасад</b>,
+           пробор — несущая стена, а укладка держится дольше, чем штукатурка.</p>
+        <small>манифест мастерской · срез/01</small>
+      </div>
+    </div>
+
+    
+    <section id="services">
+      <div class="sec-head">
+        <span class="num">02/</span>
+        <h2>Услуги <small>чертёжная часть</small></h2>
+      </div>
+
+      <div class="service">
+        <span class="n">A-01</span>
+        <div>
+          <h3>Мужская стрижка</h3>
+          <p>по чертежу головы: консультация, мытьё, форма, стайлинг</p>
+        </div>
+        <span class="t">60 мин <b>1 200 ₽</b></span>
+      </div>
+      <div class="service">
+        <span class="n">A-02</span>
+        <div>
+          <h3>Женская стрижка</h3>
+          <p>форма любой сложности, включая «каскад без сюрпризов»</p>
+        </div>
+        <span class="t">90 мин <b>1 800 ₽</b></span>
+      </div>
+      <div class="service">
+        <span class="n">B-01</span>
+        <div>
+          <h3>Окрашивание</h3>
+          <p>сложные техники: балаяж, airtouch, растяжка цвета</p>
+        </div>
+        <span class="t">от 180 мин <b>от 4 500 ₽</b></span>
+      </div>
+      <div class="service">
+        <span class="n">B-02</span>
+        <div>
+          <h3>Борода и опасная бритва</h3>
+          <p>контроль геометрии, горячее полотенце, финиш маслом</p>
+        </div>
+        <span class="t">45 мин <b>900 ₽</b></span>
+      </div>
+      <div class="service">
+        <span class="n">C-01</span>
+        <div>
+          <h3>Укладка / укладка к событию</h3>
+          <p>локоны, гладкие линии, стойкость до конца ночи</p>
+        </div>
+        <span class="t">60 мин <b>1 400 ₽</b></span>
+      </div>
+      <div class="service">
+        <span class="n">C-02</span>
+        <div>
+          <h3>Уход и восстановление</h3>
+          <p>глубокая реконструкция волос профессиональными составами</p>
+        </div>
+        <span class="t">50 мин <b>1 600 ₽</b></span>
+      </div>
+    </section>
+
+    
+    <div class="marquee">
+      <span>СРЕДНИЕ СТРИЖКИ · ОКРАШИВАНИЕ · БОРОДА · УХОД · ЗАПИСЬ ОНЛАЙН · СРЕЗ · СРЕЗ ·</span>
+    </div>
+
+    
+    <section id="crew">
+      <div class="sec-head">
+        <span class="num">03/</span>
+        <h2>Мастера <small>главные инженеры формы</small></h2>
+      </div>
+      <div class="crew">
+        <div class="master">
+          <div class="ph" data-initials="АР"><span>топ-стилист</span></div>
+          <h3>Анна Руднева</h3>
+          <div class="role">сложные окрашивания · стаж 9 лет</div>
+        </div>
+        <div class="master">
+          <div class="ph ph--ink" data-initials="МК"><span>барбер</span></div>
+          <h3>Марк Ковалёв</h3>
+          <div class="role">мужские формы · бороды · стаж 6 лет</div>
+        </div>
+        <div class="master">
+          <div class="ph" data-initials="ДЛ"><span>стилист</span></div>
+          <h3>Дарья Логинова</h3>
+          <div class="role">стрижки и укладки · стаж 5 лет</div>
+        </div>
+      </div>
+    </section>
+
+    
+    <section id="prices">
+      <div class="sec-head">
+        <span class="num">04/</span>
+        <h2>Цены <small>смета</small></h2>
+      </div>
+      <div class="prices">
+        <div class="col">
+          <div class="col-title">Стрижки</div>
+          <div class="price-row"><span>Мужская стрижка</span><span class="p">1 200 ₽</span></div>
+          <div class="price-row"><span>Женская стрижка</span><span class="p">1 800 ₽</span></div>
+          <div class="price-row"><span>Стрижка машинкой</span><span class="p">700 ₽</span></div>
+          <div class="price-row"><span>Детская (до 12 лет)</span><span class="p">800 ₽</span></div>
+          <div class="price-row"><span>Борода</span><span class="p">900 ₽</span></div>
+        </div>
+        <div class="col">
+          <div class="col-title">Цвет и уход</div>
+          <div class="price-row"><span>Балаяж / airtouch</span><span class="p">от 5 200 ₽</span></div>
+          <div class="price-row"><span>Однотонное окрашивание</span><span class="p">от 3 400 ₽</span></div>
+          <div class="price-row"><span>Тонирование</span><span class="p">2 200 ₽</span></div>
+          <div class="price-row"><span>Реконструкция волос</span><span class="p">1 600 ₽</span></div>
+          <div class="price-row"><span>Укладка</span><span class="p">1 400 ₽</span></div>
+        </div>
+      </div>
+    </section>
+
+    
+    <section class="booking" id="booking">
+      <h2>Записаться</h2>
+      <p class="sub">оставим «окно» в графике — подтверждение придёт в течение часа</p>
+      <form class="form" onsubmit="event.preventDefault(); alert('Заявка отправлена! Перезвоним в течение часа.');">
+        <div class="field">
+          <label>Имя</label>
+          <input type="text" placeholder="Как к вам обращаться" required>
+        </div>
+        <div class="field">
+          <label>Телефон</label>
+          <input type="tel" placeholder="+7 (___) ___-__-__" required>
+        </div>
+        <div class="field">
+          <label>Услуга</label>
+          <select required>
+            <option>Мужская стрижка</option>
+            <option>Женская стрижка</option>
+            <option>Окрашивание</option>
+            <option>Борода</option>
+            <option>Укладка</option>
+            <option>Уход</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Желаемая дата</label>
+          <input type="date" required>
+        </div>
+        <button class="submit" type="submit">Забронировать окно</button>
+      </form>
+    </section>
+
+   
+    <div class="strip" id="contacts">
+      <div class="addr">
+        <h3>СРЕЗ.</h3>
+        <p>г. Еманжелинск, ул. Железнодорожная, 3<br>бывшее проектное бюро, вход с торца —<br>ищите оранжевую стрелку на бетоне</p>
+      </div>
+      <a class="tel" href="tel:+79000000000">+7 (900) 000-00-00</a>
+      <div class="hours">
+        <b>пн–сб</b> 10:00 — 20:00<br>
+        <b>вс</b> выходной<br><br>
+        hello@srez.hair
+      </div>
+    </div>
+
+    <footer>
+      <span><b>СРЕЗ</b> · барбершоп в бетоне</span>
+      <span>© 2026 · форма важнее длины</span>
+    </footer>
+
+  </div>
+
+</body>
+</html>
